@@ -1452,7 +1452,9 @@ export abstract class ElementHandle<
     }
     const elementClip = await this.#nonEmptyVisibleBoundingBox();
 
-    const [pageLeft, pageTop] = await this.evaluate(() => {
+    // The bounding box is relative to the main frame's viewport, so the scroll
+    // offset must come from the main frame, not the element's own frame.
+    const [pageLeft, pageTop] = await page.mainFrame().evaluate(() => {
       if (!window.visualViewport) {
         throw new Error('window.visualViewport is not supported.');
       }

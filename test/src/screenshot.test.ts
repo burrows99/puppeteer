@@ -315,6 +315,31 @@ describe('Screenshots', function () {
         'screenshot-element-scrolled-into-view.png',
       );
     });
+    it('should work for an element in an iframe when the page is scrolled', async () => {
+      const {page} = await getTestState();
+
+      await page.setViewport({width: 500, height: 500});
+      await page.setContent(html`
+        <div style="height: 1500px; background: red"></div>
+        <iframe
+          style="border: 0"
+          srcdoc="<style>
+            div {
+              border: 2px solid blue;
+              background: green;
+              width: 50px;
+              height: 50px;
+            }
+          </style>
+          <div></div>"
+        ></iframe>
+      `);
+      const frame = page.frames()[1]!;
+      await frame.waitForSelector('div');
+      using elementHandle = (await frame.$('div'))!;
+      const screenshot = await elementHandle.screenshot();
+      expect(screenshot).toBeGolden('screenshot-element-padding-border.png');
+    });
     it('should work with a rotated element', async () => {
       const {page} = await getTestState();
 
